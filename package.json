@@ -1,0 +1,14 @@
+{
+  "name": "job-agent",
+  "version": "1.0.0",
+  "description": "Local, resume-based job search assistant: finds matching LinkedIn and Naukri jobs, tailors your resume, tracks applications. You submit every application yourself.",
+  "private": true,
+  "main": "agent.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "search": "node agent.js search",
+    "analyze": "node agent.js analyze",
+    "rebuild": "node agent.js analyze --rebuild",
+    "list": "node agent.js list"
+  }
+}

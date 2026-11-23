@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Agent: job search assistant for your resume</title>
+<meta name="description" content="Free Windows app that finds jobs matching your resume on LinkedIn and Naukri, tailors your resume and alerts you on Telegram.">
+<style>
+  :root { --ink:#1b2430; --muted:#5b6675; --brand:#2f6fed; --bg:#f5f7fb; --card:#fff; --line:#e3e8f0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { text-align:center; padding: 24px 0 8px; }
+  h1 { font-size: 2.4rem; margin: 0 0 8px; }
+  .lead { color: var(--muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto 24px; }
+  .btn { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; font-weight:600; padding:14px 28px; border-radius:10px; font-size:1.05rem; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background:transparent; color:var(--brand); border:1px solid var(--brand); margin-left:8px; }
+  .small { color: var(--muted); font-size: .9rem; margin-top: 10px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 26px; margin-top:22px; }
+  h2 { font-size: 1.3rem; margin: 0 0 10px; }
+  ul, ol { padding-left: 22px; margin: 0; }
+  li { margin: 6px 0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .feat { border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .feat b { display:block; margin-bottom:2px; }
+  code { background:#eef2f8; padding:1px 6px; border-radius:5px; }
+  footer { text-align:center; color:var(--muted); font-size:.9rem; margin-top:30px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Job Agent</h1>
+    <p class="lead">Upload your resume. Job Agent finds matching jobs posted in the last 24 hours on LinkedIn, Naukri and Naukri Gulf, prepares a tailored resume for each one, and alerts you on your phone.</p>
+    <a class="btn" id="download" href="https://github.com/OWNER/REPO/releases/latest/download/JobAgent.zip">Download for Windows</a>
+    <a class="btn ghost" id="source" href="https://github.com/OWNER/REPO">View on GitHub</a>
+    <p class="small">Free. About 25 MB. Windows 10 or 11. Nothing to install.</p>
+  </header>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="feat"><b>Works from your resume</b>Fills your profile and picks the job titles to search from your own resume, in any career field.</div>
+      <div class="feat"><b>Fresh jobs only</b>Checks LinkedIn and Naukri on a schedule and shows jobs from the last 24 hours, best matches first.</div>
+      <div class="feat"><b>Tailored resume</b>Writes a resume PDF and email for each job, using only skills that are on your resume.</div>
+      <div class="feat"><b>Phone alerts</b>Sends new top matches to your own Telegram bot, with the tailored resume attached.</div>
+      <div class="feat"><b>Application tracker</b>Keeps every application with its status, follow-up reminders and interview prep.</div>
+      <div class="feat"><b>You stay in control</b>It never logs in to job sites and never applies for you. You press Submit yourself.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Get started</h2>
+    <ol>
+      <li>Download <b>JobAgent.zip</b> and unzip it to a normal folder, for example <code>Documents\JobAgent</code>.</li>
+      <li>Double-click <b>Start Job Agent.bat</b>. It opens in Google Chrome.</li>
+      <li>Click <b>Upload my resume</b> (PDF, DOCX or TXT). Your profile is filled in and the job search starts.</li>
+      <li>Open a job, click <b>Apply</b>, and submit on the job site yourself.</li>
+    </ol>
+    <p class="small">If Windows shows "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>. Naukri needs Google Chrome or Microsoft Edge.</p>
+  </section>
+
+  <section>
+    <h2>Phone alerts with Telegram (optional, free)</h2>
+    <ol>
+      <li>In Telegram, open <b>@BotFather</b>, send <code>/newbot</code>, and pick a name and a username ending in "bot". BotFather replies with a token.</li>
+      <li>In Job Agent, open <b>Settings &gt; Phone alerts</b>, paste the token and click <b>Connect</b>.</li>
+      <li>Open your new bot in Telegram, press <b>Start</b>, then click <b>Connect</b> again.</li>
+      <li>Click <b>Send test message</b>.</li>
+    </ol>
+    <p class="small">Each person makes their own bot, so alerts only go to you. Job Agent must be running on your PC for alerts to arrive.</p>
+  </section>
+
+  <section>
+    <h2>Your privacy</h2>
+    <ul>
+      <li>Job Agent runs only on your computer. Your resume, profile and applications are stored in its folder and are not uploaded to any server.</li>
+      <li>Job listings are read from the public LinkedIn and Naukri pages. If a site changes or limits requests, that source may pause for a while.</li>
+    </ul>
+  </section>
+
+  <footer>Job Agent is not affiliated with LinkedIn, Naukri or Telegram.</footer>
+</main>
+<script>
+  // On GitHub Pages (owner.github.io/repo/), point the buttons at this repository automatically.
+  (function () {
+    var host = location.hostname, m = host.match(/^([^.]+)\.github\.io$/i);
+    var repo = location.pathname.split('/').filter(Boolean)[0];
+    if (!m || !repo) return;
+    var base = 'https://github.com/' + m[1] + '/' + repo;
+    document.getElementById('download').href = base + '/releases/latest/download/JobAgent.zip';
+    document.getElementById('source').href = base;
+  })();
+</script>
+</body>
+</html>

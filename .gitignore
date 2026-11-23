@@ -1,0 +1,22 @@
+# Personal data - never commit or share
+profile.json
+tracker.csv
+resume/
+output/
+jobs/inbox/*
+!jobs/inbox/.gitkeep
+jobs/processed/
+alerts.json
+feed.json
+notify.json
+prepared.json
+followups.json
+*.log
+
+# Build output and local tools
+dist/
+runtime/
+node_modules/
+
+# Temporary test pages
+zz*.html

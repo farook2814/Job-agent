@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Agent</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23818cf8'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ctext x='16' y='21' font-family='Segoe UI,Arial' font-size='13' font-weight='700' text-anchor='middle' fill='%230b1030'%3EJA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">JA</span>
+      <div>
+        <h1>Job Agent</h1>
+        <p class="tagline">Jobs matched to your resume · LinkedIn, Naukri</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-jobs" aria-controls="panel-jobs" aria-selected="true">Recent Jobs <span class="count" id="feedCount" hidden>0</span></button>
+      <button role="tab" id="tab-tracker" aria-controls="panel-tracker" aria-selected="false" tabindex="-1">My Applications <span class="count" id="trackerCount">0</span></button>
+      <button role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" tabindex="-1">Profile <span class="warn-dot" id="profileWarn" hidden title="Profile has placeholders">!</span></button>
+      <button role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1">Job Alerts <span class="count due" id="alertsDue" hidden>0</span></button>
+      <button type="button" class="tab-link nav-settings" id="navSettings" aria-haspopup="dialog">Settings</button>
+    </nav>
+    <button type="button" class="bell" id="btnBell" aria-haspopup="dialog" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg>
+      <span class="bell-count" id="bellCount" hidden>0</span>
+      <span class="bell-off" id="bellOff" hidden aria-hidden="true"></span>
+    </button>
+    <div class="bell-pop" id="bellPop" role="region" aria-label="New jobs" aria-live="polite" hidden>
+      <div class="bp-head">
+        <strong id="bpTitle"></strong>
+        <button type="button" class="icon-btn" id="bpClose" aria-label="Dismiss">&times;</button>
+      </div>
+      <ul id="bpList"></ul>
+      <div class="bp-foot">
+        <button type="button" class="btn small secondary" id="bpShowNew">Show on home page</button>
+        <button type="button" class="btn small ghost" id="bpAll">All notifications</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="main">
+    <!-- ================= RECENT JOBS (HOME) ================= -->
+    <section id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" class="panel">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Recently posted jobs</h2>
+            <p class="muted" id="feedStatus" role="status" style="margin:0">Loading...</p>
+          </div>
+          <div class="refresh-box">
+            <div class="refresh-actions">
+            <button type="button" class="btn ghost settings-btn" id="btnHomeSettings" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.92 2h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.72 8.47a.48.48 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+              Settings
+            </button>
+            <button type="button" class="btn primary refresh-btn" id="btnFeedRefresh">
+              <svg class="refresh-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+              <span id="refreshLabel">Refresh jobs</span>
+            </button>
+            </div>
+            <span class="refresh-result" id="refreshResult" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="kpis" id="kpis" aria-label="Today at a glance">
+          <button type="button" class="kpi k-top" id="kpiTop" title="Show only top picks">
+            <span class="k-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span>
+            <span class="k-label">Top picks</span><span class="k-value" id="kpiTopV">0</span><span class="k-sub">apply to these first</span>
+          </button>
+          <button type="button" class="kpi k-new" id="kpiNew" title="Show only unread jobs">
+            <span class="k-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-3V4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM9 4h6v2H9z"/></svg></span>
+            <span class="k-label">New jobs</span><span class="k-value" id="kpiNewV">0</span><span class="k-sub" id="kpiNewS">not seen yet</span>
+          </button>
+          <button type="button" class="kpi k-prep" id="kpiPrep" title="Open My Applications">
+            <span class="k-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h5v2H8z"/></svg></span>
+            <span class="k-label">Ready to submit</span><span class="k-value" id="kpiPrepV">0</span><span class="k-sub">tailored resumes prepared</span>
+          </button>
+          <button type="button" class="kpi k-fu" id="kpiFu" title="Open My Applications">
+            <span class="k-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11h-5v-2h3V6h2z"/></svg></span>
+            <span class="k-label">Follow-ups due</span><span class="k-value" id="kpiFuV">0</span><span class="k-sub">5+ days, no reply</span>
+          </button>
+        </div>
+        <div id="stallBanner" class="stall-banner" role="alert" hidden></div>
+        <div id="healthStrip" class="health-strip" aria-label="Status of each job site" hidden></div>
+        <div class="feed-filters" role="search" aria-label="Filter jobs">
+          <label>Job title
+            <input type="search" id="fTitle" placeholder="e.g. Automation, SDET, API" autocomplete="off"></label>
+          <label>Location
+            <select id="fLocation"><option value="">All locations</option></select></label>
+          <label>Experience
+            <select id="fExp">
+              <option value="">Any</option>
+              <option value="0">0 years (fresher)</option>
+              <option value="1">1 year</option>
+              <option value="2">2 years</option>
+              <option value="3">3 years</option>
+              <option value="4">4 years</option>
+            </select></label>
+          <label>Source
+            <select id="feedSource"><option value="">All</option><option>LinkedIn</option><option>Naukri</option></select></label>
+          <div class="ff-checks">
+            <label class="inline check"><input type="checkbox" id="fNoExp" checked> Include "Not stated"</label>
+            <label class="inline check"><input type="checkbox" id="feedHideApplied" checked> Hide applied</label>
+            <label class="inline check"><input type="checkbox" id="fUnread"> Unread only</label>
+            <label class="inline check" title="Posted in the last 12 hours, 60%+ resume match, experience close to yours"><input type="checkbox" id="fTop"> Top picks only</label>
+            <label class="inline check" title="Leave out jobs marked 'may not fit' (other field, senior title, more experience than you have)"><input type="checkbox" id="fFit"> Only jobs that fit my resume</label>
+            <label class="inline">Sort
+              <select id="fSort"><option value="apply">Apply first (top picks, then best match)</option><option value="new">Newest first</option><option value="match">Best match first</option></select></label>
+          </div>
+          <div class="ff-end">
+            <span class="muted small" id="feedShown" aria-live="polite"></span>
+            <button type="button" class="btn ghost small" id="btnClearFilters">Clear filters</button>
+            <button type="button" class="btn ghost small" id="btnMarkSeen">Mark all as seen</button>
+          </div>
+        </div>
+        <p class="top-note" id="topNote" hidden></p>
+        <div class="table-wrap">
+          <table id="feedTable">
+            <caption class="sr-only">Jobs posted in the last 24 hours, newest first</caption>
+            <thead><tr><th scope="col">Job title</th><th scope="col">Experience</th><th scope="col">Resume match</th><th scope="col">Source</th><th scope="col">Application link</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="muted empty-row" id="feedEmpty" hidden></p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= TRACKER ================= -->
+    <section id="panel-tracker" role="tabpanel" aria-labelledby="tab-tracker" class="panel" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <h2>Applications</h2>
+          <div class="stats" id="stats" role="group" aria-label="Filter applications by status"></div>
+        </div>
+        <p class="tracker-note" id="trackerFilterNote" role="status" aria-live="polite" hidden></p>
+        <div class="toolbar filters">
+          <label class="inline">Search <input id="fSearch" type="search" placeholder="Company, title, location"></label>
+          <label class="inline">Status
+            <select id="fStatus"><option value="">All active</option></select></label>
+          <label class="inline check"><input type="checkbox" id="fAll"> Include skipped / excluded</label>
+          <button class="btn ghost" id="btnRebuild" type="button">Re-score all</button>
+        </div>
+        <div class="table-wrap">
+          <table id="jobsTable">
+            <caption class="sr-only">Tracked jobs, highest match first</caption>
+            <thead><tr>
+              <th scope="col">ID</th><th scope="col">Score</th><th scope="col">Company</th><th scope="col">Job title</th>
+              <th scope="col">Location</th><th scope="col">Experience</th><th scope="col">Salary</th>
+              <th scope="col">Status</th><th scope="col">Applied</th><th scope="col"><span class="sr-only">Actions</span></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="muted empty-row" id="noJobs" hidden>No applications yet. Click <strong>Apply</strong> on a job in Recent Jobs to add it here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" class="panel" hidden>
+      <form id="profileForm" class="card" novalidate>
+        <div class="toolbar">
+          <h2>Your profile</h2>
+          <span class="save-state" id="saveState" role="status" aria-live="polite">Changes save automatically</span>
+        </div>
+        <p class="muted">Every application uses what's on this page: your resume, the email, your notice period and contact details. Changes save automatically. Keep every line true, because interviewers will ask about it.</p>
+        <p id="placeholderNote" class="warn" hidden></p>
+
+        <section class="resume-box" aria-labelledby="resumeHead">
+          <h3 id="resumeHead">Resume</h3>
+          <div class="resume-grid">
+            <div>
+              <p class="section-label">Your current resume file</p>
+              <div id="resumeFileInfo" class="file-info"><span class="muted">No resume uploaded yet.</span></div>
+              <label class="file-drop" id="fileDrop">
+                <span><strong>Upload resume</strong> (PDF, DOCX or TXT, up to 5 MB). You can also drop a file here.</span>
+                <input type="file" id="resumeUpload" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+              </label>
+              <p id="uploadNote" class="muted" role="status"></p>
+            </div>
+            <div>
+              <p class="section-label">How your resume is used</p>
+              <p class="muted">When you upload a resume, your profile is <strong>filled automatically</strong> from it: details, experience, skills and keywords. Job matching, tailored resumes and emails then follow that resume. It also sets your <strong>career field and job titles to search</strong> from the resume, and adds its city to your locations, so Recent Jobs suggests jobs for what you actually do. Notice period and salary stay as you set them.</p>
+              <div class="actions" style="margin-top:0">
+                <button type="button" class="btn primary" id="btnReapply">Fill profile from resume again</button>
+                <button type="button" class="btn secondary" id="btnAutofill">Review details one by one</button>
+                <button type="button" class="btn ghost" id="btnScan">Check resume vs profile</button>
+              </div>
+              <p class="section-label">Generated resume</p>
+              <p class="muted">Each saved job gets its own tailored resume. For quick applications, use the general version built from this profile.</p>
+              <a class="btn secondary" href="/resume/base" target="_blank" rel="noopener">Preview general resume</a>
+            </div>
+          </div>
+          <div id="applySummary" class="apply-summary" aria-live="polite" hidden></div>
+          <div id="scanResult" aria-live="polite"></div>
+        </section>
+
+        <h3>Contact</h3>
+        <div class="grid">
+          <label>Full name <input data-path="contact.name" required></label>
+          <label>Email <input data-path="contact.email" type="email" required></label>
+          <label>Phone <input data-path="contact.phone" required></label>
+          <label>LinkedIn <input data-path="contact.linkedin"></label>
+          <label>GitHub <input data-path="contact.github"></label>
+          <label>Location <input data-path="location"></label>
+        </div>
+
+        <section class="prefs-box" aria-labelledby="prefsHead">
+          <h3 id="prefsHead">Job preferences</h3>
+          <p class="muted">Recent Jobs, notifications and match scores use these. Job Agent searches LinkedIn and Naukri in every location you tick, using job titles that employers post: your titles, cleaned up (a company's internal title like "Associate Quality Services – QA Automation" becomes "QA Automation"), plus typical titles for your career field. Changes start a new search.</p>
+          <p class="small" id="searchedTitles" role="status"></p>
+          <fieldset class="loc-picks" style="margin-bottom:12px">
+            <legend>Career field <span class="muted small">(detected from your resume, so change it if it's wrong)</span></legend>
+            <div class="loc-items" id="careerFields"></div>
+            <div class="actions" style="margin-top:8px"><button type="button" class="btn small secondary" id="btnSuggestTitles">Suggest job titles for these fields</button></div>
+          </fieldset>
+          <div class="prefs-grid">
+            <label>Preferred job titles <span class="muted small">(one per line, most important first)</span>
+              <textarea data-list="targetRoles" rows="7" placeholder="Filled from your resume, e.g.&#10;Administrative Assistant&#10;Data Analyst"></textarea></label>
+            <fieldset class="loc-picks">
+              <legend>Preferred locations</legend>
+              <div id="prefLocs"></div>
+              <p class="muted small" id="prefLocsNote"></p>
+            </fieldset>
+          </div>
+        </section>
+
+        <h3>Current role</h3>
+        <div class="grid">
+          <label>Company <input data-path="currentCompany"></label>
+          <label>Role <input data-path="currentRole"></label>
+          <label>Start date (current job) <input data-path="experience.0.start" placeholder="e.g. Jan 2024"></label>
+          <label>Experience (text) <input data-path="experienceText" placeholder="e.g. 2 years"></label>
+          <label>Experience (years) <input data-path="experienceYears" type="number" min="0" max="40" step="0.5"></label>
+          <label>Notice period <input data-path="noticePeriod"></label>
+          <label>Expected min (LPA) <input data-path="expectedSalary.indiaMinLPA" type="number" min="0" step="0.5"></label>
+          <label>Expected max (LPA) <input data-path="expectedSalary.indiaMaxLPA" type="number" min="0" step="0.5"></label>
+        </div>
+
+        <h3><label for="experienceBox" style="font-size:inherit;color:inherit">Experience</label></h3>
+        <p class="muted">Describe what you've done in your current role. Each sentence becomes a point on your tailored resumes, with the most relevant ones first for each job. Keep every sentence accurate.</p>
+        <textarea id="experienceBox" class="exp-box" rows="9" placeholder="e.g. Tested web and mobile apps across functional, regression and end-to-end cycles. Automated regression workflows with Playwright and Python..."></textarea>
+        <p class="muted" id="expCount" aria-live="polite"></p>
+
+        <h3>Education</h3>
+        <div class="grid three">
+          <label>Degree <input data-path="education.0.degree"></label>
+          <label>Institution <input data-path="education.0.institution"></label>
+          <label>Year <input data-path="education.0.year"></label>
+        </div>
+
+        <h3>Achievements &amp; certifications</h3>
+        <div class="grid">
+          <label>Achievements (one per line) <textarea data-list="achievements" rows="4"></textarea></label>
+          <label>Certifications (one per line) <textarea data-list="certifications" rows="4" placeholder="e.g. ISTQB CTFL (only if earned)"></textarea></label>
+        </div>
+
+        <h3><label for="keywordsBox" style="font-size:inherit;color:inherit">Skills</label> <span class="muted small" style="font-weight:500">filled from your resume</span></h3>
+        <p class="muted">Taken from your resume automatically every time you upload one: its skills section plus tools and methods it mentions. Job matching, tailored resumes and emails use exactly these, so there are no skill levels to set. Remove one with &times;, or add more below (separate with commas). Only list skills you can talk about in an interview.</p>
+        <div class="skill-chips" id="skillChips" aria-label="Your skills"></div>
+        <div class="skill-add">
+          <input id="skillAdd" type="text" placeholder="Add a skill, e.g. Jira (separate several with commas)" autocomplete="off" aria-label="Add a skill">
+          <button type="button" class="btn secondary small" id="btnSkillAdd">Add</button>
+        </div>
+        <textarea id="keywordsBox" hidden aria-hidden="true"></textarea>
+        <p class="muted small" id="keywordsNote" aria-live="polite"></p>
+
+      </form>
+    </section>
+
+    <!-- ================= JOB ALERTS ================= -->
+    <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" class="panel" hidden>
+      <div class="layout-2">
+        <div class="card">
+          <h2>Today's job checks</h2>
+          <p class="muted">Each alert opens a pre-filtered "last 24 hours" search on each portal. Applying early gets you shortlisted more often.</p>
+          <div id="dueList"></div>
+
+          <h3>Notifications</h3>
+          <div class="notif-row">
+            <div>
+              <strong>Desktop notifications</strong>
+              <p class="muted" id="notifStatus">Get a pop-up when an alert is due while the app is open.</p>
+            </div>
+            <button type="button" class="btn secondary" id="btnNotif">Enable</button>
+          </div>
+          <div class="notif-row">
+            <div>
+              <strong>Daily Windows reminder</strong>
+              <p class="muted" id="reminderStatus">Opens Job Agent on this tab every day, even if it's closed. Runs only for your Windows user.</p>
+            </div>
+            <div class="reminder-ctl">
+              <label class="inline">Time <input type="time" id="reminderTime" value="09:00"></label>
+              <button type="button" class="btn secondary" id="btnReminder">Turn on</button>
+              <button type="button" class="btn ghost danger" id="btnReminderOff" hidden>Turn off</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="card" id="alertForm" novalidate>
+          <h2 id="alertFormTitle">Create a job alert</h2>
+          <div class="grid">
+            <label class="span-2"><span>Keywords <span class="req" aria-hidden="true">*</span></span>
+              <input name="keywords" required placeholder="e.g. Data Analyst, Administrative Assistant, QA Engineer" autocomplete="off"></label>
+            <label>Location <input name="location" placeholder="e.g. Chennai, Bengaluru, India, Dubai" autocomplete="off"></label>
+            <label>Your experience (years) <input name="experience" type="number" min="0" max="30" step="1" value="2"></label>
+            <label>Frequency
+              <select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+            <label>Remind at <input name="time" type="time" value="09:00"></label>
+            <label class="span-2">Alert name (optional) <input name="name" placeholder="Auto-generated if empty" autocomplete="off"></label>
+          </div>
+          <fieldset class="portal-picks">
+            <legend>Portals</legend>
+            <div id="portalPicks"></div>
+            <p class="muted small">Naukri and Instahyre cover India only. GulfTalent and Bayt cover the UAE only. They're skipped automatically when they don't match the location.</p>
+          </fieldset>
+          <input type="hidden" name="id">
+          <div class="actions">
+            <button type="submit" class="btn primary" id="btnSaveAlert">Create alert</button>
+            <button type="button" class="btn ghost" id="btnCancelEdit" hidden>Cancel edit</button>
+            <button type="button" class="btn secondary" id="btnRecommended">Add recommended alerts</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="toolbar"><h2>Your alerts</h2><span class="muted" id="alertCount"></span></div>
+        <div id="alertList"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="toolbar">
+          <h2>Portal profiles</h2>
+          <button type="button" class="btn primary" id="btnSavePortals">Save links</button>
+        </div>
+        <p class="muted">Recruiters search these profiles every day, and complete profiles get more alerts and recruiter messages. Add your links and work through the checklists.</p>
+        <div id="portalProfiles" class="portal-grid"></div>
+        <div class="checklists" id="checklists"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= JOB DETAIL DIALOG ================= -->
+  <dialog id="jobDialog" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <div>
+        <h2 id="dlgTitle"></h2>
+        <p class="muted" id="dlgSub"></p>
+      </div>
+      <button class="icon-btn" id="dlgClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="subtabs" role="tablist" aria-label="Job details">
+      <button role="tab" data-sub="overview" aria-selected="true">Match</button>
+      <button role="tab" data-sub="email" aria-selected="false" tabindex="-1">Email</button>
+      <button role="tab" data-sub="resume" aria-selected="false" tabindex="-1">Resume</button>
+      <button role="tab" data-sub="prep" aria-selected="false" tabindex="-1">Interview prep</button>
+      <button role="tab" data-sub="jd" aria-selected="false" tabindex="-1">Job description</button>
+    </div>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-foot">
+      <label class="inline">Status <select id="dlgStatus"></select></label>
+      <label class="inline grow">Note <input id="dlgNote" placeholder="e.g. HR call Friday 3pm"></label>
+      <button class="btn secondary" id="dlgUpdate" type="button">Update</button>
+      <button class="btn primary" id="dlgApply" type="button">Apply</button>
+      <button class="btn danger ghost" id="dlgDelete" type="button">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- ================= APPLY DIALOG ================= -->
+  <dialog id="applyDialog" aria-labelledby="applyTitle">
+    <div class="dlg-head">
+      <h2 id="applyTitle">Ready to apply</h2>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <ol class="steps">
+        <li><a class="btn primary" id="apPdf" download>Download resume PDF</a> <button class="btn ghost small" id="apResume" type="button">Preview</button> Written for this job's description. Upload this file on the application page.</li>
+        <li><button class="btn secondary" id="apEmail" type="button">Copy email</button> Paste it into the cover letter box or send it to the recruiter.</li>
+        <li><button class="btn primary" id="apLink" type="button">Open application page</button> Upload the PDF and submit.</li>
+        <li id="apReach" hidden><strong>Reach a person, not only the portal.</strong> People referred by someone at the company get interviews far more often.
+          <div class="reach-row">
+            <a class="btn secondary small" id="apFindRecruiter" target="_blank" rel="noopener">Find the recruiter on LinkedIn</a>
+            <button class="btn ghost small" id="apCopyRecruiter" type="button">Copy recruiter note</button>
+          </div>
+          <div class="reach-row">
+            <a class="btn secondary small" id="apFindReferral" target="_blank" rel="noopener">Find people who work there</a>
+            <button class="btn ghost small" id="apCopyReferral" type="button">Copy referral request</button>
+          </div>
+          <p class="muted small" style="margin:4px 0 0">Click <em>Connect</em>, then <em>Add a note</em>, and paste. Notes are under 200 characters (LinkedIn's limit for free accounts).</p>
+        </li>
+      </ol>
+      <div class="tailor-box" id="apTailor" hidden></div>
+      <p class="ap-profile" id="apProfile"></p>
+      <p class="muted" id="apNote"></p>
+    </div>
+  </dialog>
+
+  <!-- ================= WELCOME (first run) ================= -->
+  <dialog id="welcomeDialog" aria-labelledby="welcomeTitle">
+    <div class="dlg-head">
+      <div>
+        <h2 id="welcomeTitle">Welcome to Job Agent</h2>
+        <p class="muted">Recently posted jobs that match your resume, from LinkedIn and Naukri, with a resume and email tailored to each one. Your data stays on this computer.</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <ol class="welcome-steps">
+        <li><strong>Upload your resume.</strong> Job Agent reads it and fills your profile for you to review (PDF, DOCX or TXT).
+          <div class="actions" style="margin-top:6px"><button type="button" class="btn primary" id="wUpload">Upload my resume</button>
+          <button type="button" class="btn ghost" id="wManual">I'll fill it in myself</button></div></li>
+        <li><strong>Check your profile.</strong> Make sure your name, email, phone, notice period and skills are right. Every application uses them, and changes save automatically.</li>
+        <li><strong>Apply from Recent Jobs.</strong> Use the filters, click <em>Apply</em>, and submit on the job site. Turn on new-job notifications with the bell icon.</li>
+      </ol>
+      <p class="muted small">Job Agent finds and prepares applications. It never logs in to your accounts or submits anything for you.</p>
+    </div>
+  </dialog>
+
+  <!-- ================= NOTIFICATIONS DIALOG ================= -->
+  <dialog id="notifyDialog" aria-labelledby="notifyTitle">
+    <div class="dlg-head">
+      <div>
+        <h2 id="notifyTitle">New job notifications</h2>
+        <p class="muted" id="notifySummary"></p>
+      </div>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="subtabs" role="tablist" aria-label="Notifications">
+      <button role="tab" data-ntab="recent" aria-selected="true">Recent</button>
+      <button role="tab" data-ntab="settings" aria-selected="false" tabindex="-1">Settings</button>
+    </div>
+    <div class="dlg-body">
+      <div id="nRecent"></div>
+
+      <form id="nSettings" hidden novalidate>
+        <label class="switch-row"><input type="checkbox" name="enabled"> <span><strong>Notify me about new jobs</strong><br><span class="muted small">Job Agent checks LinkedIn and Naukri on a schedule and tells you when new matching jobs are posted.</span></span></label>
+
+        <fieldset>
+          <legend>How to notify</legend>
+          <label class="switch-row"><input type="checkbox" name="windows"> <span>Windows notification <span class="muted small">(works even when Chrome is closed, as long as Job Agent is running)</span></span></label>
+          <label class="switch-row"><input type="checkbox" name="sound"> <span>Play a sound</span></label>
+          <label class="switch-row"><input type="checkbox" name="browser"> <span>Browser pop-up while this tab is open</span></label>
+          <div class="actions" style="margin-top:6px"><button type="button" class="btn secondary small" id="btnTestNotify">Send test notification</button></div>
+        </fieldset>
+
+        <fieldset id="phoneBox">
+          <legend>Phone alerts (WhatsApp or Telegram)</legend>
+          <p class="muted small" style="margin-top:0">Get new jobs on your phone, even when you're away from this PC. Both options are free. Job Agent still has to be running on the PC.</p>
+          <div class="setup-note" role="note" aria-labelledby="tgNoteTitle">
+            <p class="setup-note-title" id="tgNoteTitle"><strong>Note:</strong> steps to add a Telegram bot</p>
+            <ol>
+              <li>In Telegram, search <strong>@BotFather</strong>, send <code>/newbot</code>, and pick a name and a username ending in "bot". BotFather replies with a <strong>token</strong>.</li>
+              <li>Open your new bot in Telegram and press <strong>Start</strong>.</li>
+              <li>In Job Agent, open the bell icon &gt; <strong>Settings</strong> &gt; <strong>Phone alerts</strong> &gt; <strong>Telegram</strong>, paste the token, and click <strong>Connect</strong>. A test message arrives on your phone.</li>
+            </ol>
+            <p class="small" style="margin:6px 0 0">Everyone using Job Agent creates their own bot. Never share your bot token: anyone who has it can send messages as your bot.</p>
+          </div>
+
+          <div id="phoneOptions" hidden>
+            <label class="switch-row"><input type="checkbox" name="phoneEnabled"> <span>Send new jobs to my phone</span></label>
+            <label style="max-width:320px">Only jobs with a resume match of at least
+              <select name="phoneMin"></select></label>
+          </div>
+
+          <details class="channel" id="waBox" open>
+            <summary><strong>WhatsApp: FetchJob</strong> <span class="muted small" id="waBadge"></span></summary>
+            <div id="waConnected" hidden>
+              <p class="phone-ok" role="status">FetchJob sends alerts to <strong id="waToShow"></strong> from <strong id="waFrom"></strong></p>
+              <p class="small" id="waTemplate" role="status"></p>
+              <p class="muted small" id="waError" role="alert" hidden></p>
+              <div class="actions" style="margin-top:8px">
+                <button type="button" class="btn secondary small" id="btnWaTest">Send test message</button>
+                <button type="button" class="btn secondary small" id="btnWaCheck">Check approval</button>
+                <button type="button" class="btn ghost small" id="btnWaEdit">Change number or token</button>
+                <button type="button" class="btn ghost small danger" id="btnWaOff">Disconnect</button>
+              </div>
+            </div>
+            <div id="waSetup">
+              <p class="muted small">One-time setup, about 15 minutes. FetchJob is your own free app on Meta's official WhatsApp Cloud API. Meta's free test number can message up to 5 numbers that you add and verify.</p>
+              <ol class="phone-steps">
+                <li>Go to <strong>developers.facebook.com</strong> &gt; My Apps &gt; <strong>Create app</strong>. Choose the WhatsApp use case ("Connect with customers through WhatsApp"), name the app <strong>FetchJob</strong>, and create or pick a business portfolio.</li>
+                <li>Open <strong>WhatsApp &gt; API Setup</strong>. Meta gives you a free test number. Copy the <strong>Phone number ID</strong> and the <strong>WhatsApp Business Account ID</strong> shown there.</li>
+                <li><strong>Add your number:</strong> on the same page, under <strong>To</strong>, click <strong>Manage phone number list</strong>, add your WhatsApp number with the country code, and enter the code WhatsApp sends you.</li>
+                <li><strong>Permanent token:</strong> at <strong>business.facebook.com</strong> &gt; Settings &gt; Users &gt; <strong>System users</strong>, add a system user (Admin). Click <strong>Assign assets</strong>: the FetchJob app and your WhatsApp account, both with full control. Click <strong>Generate token</strong>, pick FetchJob, set it to never expire, and tick <code>whatsapp_business_messaging</code> and <code>whatsapp_business_management</code>. (The temporary token on API Setup also works, but only for 24 hours.)</li>
+                <li>Paste everything below and click <strong>Connect</strong>. Job Agent creates the FetchJob alert message, and Meta usually approves it within minutes.</li>
+                <li>On your phone, save the test number in Contacts as <strong>FetchJob</strong>, so alerts show that name.</li>
+              </ol>
+              <div class="grid wa-grid">
+                <label>My WhatsApp number <input id="waTo" class="wa-in" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></label>
+                <label>Access token <input type="password" id="waToken" class="wa-in" autocomplete="off" spellcheck="false" placeholder="EAAG..."></label>
+                <label>Phone number ID <input id="waPid" class="wa-in" inputmode="numeric" autocomplete="off" placeholder="e.g. 106540352242922"></label>
+                <label>WhatsApp Business Account ID <input id="waWaba" class="wa-in" inputmode="numeric" autocomplete="off" placeholder="e.g. 102290129340398"></label>
+              </div>
+              <div class="actions" style="margin-top:8px">
+                <button type="button" class="btn primary small" id="btnWaConnect">Connect</button>
+                <button type="button" class="btn ghost small" id="btnWaCancel" hidden>Cancel</button>
+              </div>
+              <p class="muted small" id="waMsg" role="status" aria-live="polite"></p>
+            </div>
+            <p class="muted small">Only each job's title, company, city, match and link are sent, through Meta's WhatsApp servers. Your resume and profile never are. The token stays on this PC. Replies to FetchJob are not read: it only sends alerts.</p>
+          </details>
+
+          <details class="channel" id="tgBox">
+            <summary><strong>Telegram</strong> <span class="muted small" id="tgBadge"></span></summary>
+          <div id="phoneConnected" hidden>
+            <p class="phone-ok" role="status">Connected to <strong id="phoneWho"></strong> through <strong>@<span id="phoneBot"></span></strong></p>
+            <p class="muted small" id="phoneError" role="alert" hidden></p>
+            <div class="actions" style="margin-top:8px">
+              <button type="button" class="btn secondary small" id="btnPhoneTest">Send test message</button>
+              <button type="button" class="btn ghost small danger" id="btnPhoneOff">Disconnect</button>
+            </div>
+          </div>
+
+          <div id="phoneSetup">
+            <ol class="phone-steps">
+              <li>In Telegram, search for <strong>@BotFather</strong>, send <code>/newbot</code> and follow the questions. It gives you a <strong>token</strong>.</li>
+              <li>Open your new bot in Telegram and press <strong>Start</strong>.</li>
+              <li>Paste the token below and click <strong>Connect</strong>.</li>
+            </ol>
+            <label style="max-width:420px">Bot token
+              <input type="password" id="tgToken" autocomplete="off" spellcheck="false" placeholder="123456789:ABCdefGhI..."></label>
+            <div class="actions" style="margin-top:8px"><button type="button" class="btn primary small" id="btnPhoneConnect">Connect</button></div>
+            <p class="muted small" id="phoneMsg" role="status" aria-live="polite"></p>
+          </div>
+          <p class="muted small">Only the job title, company, location and link of each alert are sent, through Telegram's servers. Your resume and profile never are. The token stays on this PC.</p>
+          </details>
+        </fieldset>
+
+        <fieldset id="prepBox">
+          <legend>Auto-prepare top picks</legend>
+          <label class="switch-row"><input type="checkbox" name="prepEnabled"> <span><strong>Prepare my application when a top pick is posted</strong><br><span class="muted small">A top pick is posted in the last 12 hours, with a 60%+ resume match and experience close to yours. Job Agent adds it to My Applications and writes your <strong>resume tailored to that job's description</strong> (as a PDF), the email and the LinkedIn notes. If Telegram is connected, the PDF is sent to your phone with the job link. <strong>It never applies for you</strong>: you open the job, upload the PDF, submit, and mark it Applied.</span></span></label>
+          <label style="max-width:320px">At most
+            <select name="prepPerDay"><option value="5">5 jobs a day</option><option value="10">10 jobs a day</option><option value="20">20 jobs a day</option></select></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Which jobs</legend>
+          <div class="grid">
+            <label>Job title contains <input name="title" placeholder="Any job matching your resume, or e.g. admin, analyst" autocomplete="off"></label>
+            <div class="span-2">
+              <span class="lbl">Locations <span class="muted small">(none ticked = all your preferred locations)</span></span>
+              <div id="nLocations" role="group" aria-label="Locations to notify about"></div>
+            </div>
+            <label>My experience
+              <select name="experience"><option value="">Any</option><option value="0">0 years</option><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option></select></label>
+            <div>
+              <span class="lbl">Sources</span>
+              <label class="inline check"><input type="checkbox" name="src" value="LinkedIn"> LinkedIn</label>
+              <label class="inline check"><input type="checkbox" name="src" value="Naukri"> Naukri</label>
+            </div>
+          </div>
+          <label class="inline check" style="margin-top:8px"><input type="checkbox" name="includeNoExp"> Include jobs that don't state experience</label>
+          <div class="actions" style="margin-top:6px"><button type="button" class="btn ghost small" id="btnUseHomeFilters">Use my home page filters</button></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>When</legend>
+          <div class="grid">
+            <label>Check for new jobs every
+              <select name="intervalMinutes"></select></label>
+            <div>
+              <label class="inline check"><input type="checkbox" name="quietEnabled"> Quiet hours</label>
+              <div class="quiet-times">
+                <label class="inline">From <input type="time" name="quietStart"></label>
+                <label class="inline">to <input type="time" name="quietEnd"></label>
+              </div>
+              <span class="muted small">Jobs found during quiet hours are sent together afterwards.</span>
+            </div>
+          </div>
+          <label class="switch-row" style="margin-top:10px"><input type="checkbox" id="nStartup"> <span><strong>Start Job Agent when I log in to Windows</strong><br><span class="muted small">Notifications only arrive while Job Agent is running. This starts it in the background at login, with no window (your Windows user only). Open it any time with "Start Job Agent.bat" or this page. Stop it with "Stop Job Agent.bat". Turn off any time.</span></span></label>
+        </fieldset>
+        <p class="muted small" id="nSaveState" role="status" aria-live="polite">Changes save automatically.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ================= AUTO-FILL REVIEW DIALOG ================= -->
+  <dialog id="fillDialog" aria-labelledby="fillTitle">
+    <div class="dlg-head">
+      <div>
+        <h2 id="fillTitle">Fill profile from resume</h2>
+        <p class="muted">Tick what you want to use and edit anything that's wrong. The selected items are saved to your profile when you click <strong>Fill selected</strong>.</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body" id="fillBody"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="fillAll">Select all</button>
+      <button type="button" class="btn ghost" id="fillNone">Select none</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="button" class="btn primary" id="fillApply">Fill selected</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

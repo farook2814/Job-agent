@@ -1,0 +1,119 @@
+JOB AGENT - JOB SEARCH ASSISTANT
+================================
+
+Job Agent reads your resume and shows matching jobs posted in the last 24 hours on LinkedIn and
+Naukri, writes a resume and email tailored to each job from YOUR profile, tracks
+your applications, and notifies you about new jobs.
+
+It runs on your own Windows computer. Your profile, resume and applications are
+stored only in this folder and are never uploaded anywhere.
+
+
+START (no installation needed)
+------------------------------
+1. Unzip JobAgent.zip to a normal folder, for example Documents\JobAgent.
+   (Don't run it from inside the zip.)
+2. Double-click "Start Job Agent.bat".
+3. Job Agent opens in Google Chrome at http://127.0.0.1:4321
+   (Chrome is always used, even if another browser is your default. If Chrome
+   isn't installed, your default browser is used instead.)
+   Keep the black "Job Agent" window open while you use it. Close it to stop.
+
+If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+(This happens for any downloaded script. You can also right-click the zip,
+choose Properties, tick "Unblock", then unzip again.)
+
+
+FIRST-TIME SETUP (about 5 minutes)
+----------------------------------
+1. Click "Upload my resume" on the welcome screen (PDF, DOCX or TXT).
+2. Review what was filled in, tick what's correct, and click "Fill selected".
+3. On the Profile tab, check your name, email, phone, notice period, expected
+   salary and skills (taken from your resume). Changes save automatically.
+   Only claim skills you can discuss in an interview.
+
+
+DAILY USE
+---------
+- Recent Jobs (home): newest jobs first. Filter by job title, location,
+  experience and source. "Refresh jobs" checks right now.
+- Auto-prepare: when a top pick is posted, Job Agent adds it to My Applications
+  (tagged "Prepared") with a resume written for that job's description as a PDF.
+  With Telegram connected, the PDF is sent to your phone with the job link. You
+  open the job, upload the PDF, submit, then mark it Applied. Job Agent never
+  applies for you. Settings: bell icon > Settings > Auto-prepare top picks.
+- APPLY NOW tag: posted in the last 12 hours, 60%+ match, experience close to
+  yours. Apply to these first (sort "Apply first" or tick "Top picks only").
+- Apply: prepares a tailored resume (Ctrl+P > Save as PDF) and email, then opens
+  the job page. You submit the application yourself on the job site.
+  The dialog also shows what your resume leads with, and has LinkedIn notes to
+  copy for the recruiter or for a referral from someone at the company.
+- Follow up: after 5 days, My Applications shows "Follow up" on a job. Open it,
+  Email tab: copy the follow-up message, then click "Mark as followed up".
+- My Applications: everything you applied to, with status and interview prep.
+- Bell icon: new-job notifications. Optionally start Job Agent with Windows.
+- New jobs have a NEW tag until you open them. "Unread only" shows just those,
+  "Mark all as seen" clears them.
+- "Job sites" dots on the home page show whether LinkedIn and Naukri are
+  working. A red banner appears if no new jobs could be checked for hours.
+- Every job found is listed. Jobs that may not fit show "May not fit" and why.
+  Tick "Only jobs that fit my resume" to leave them out.
+- After the PC wakes from sleep, Job Agent checks for new jobs straight away.
+
+
+BACKGROUND MODE
+---------------
+- "Start Job Agent (background).vbs": runs Job Agent with no window. It keeps
+  checking for new jobs (bell icon > Settings > Check every, e.g. 30 minutes)
+  and sends your notifications.
+- Bell icon > Settings > "Start Job Agent when I log in to Windows": starts it
+  in the background every time you log in.
+- "Start Job Agent.bat" or http://127.0.0.1:4321 opens it any time. Refresh jobs
+  still works as before.
+- "Stop Job Agent.bat" stops it.
+
+
+WHATSAPP ALERTS: FETCHJOB (optional, free, about 15 minutes once)
+----------------------------------------------------------------
+1. developers.facebook.com > My Apps > Create app > WhatsApp use case.
+   Name the app FetchJob.
+2. WhatsApp > API Setup: copy the Phone number ID and the WhatsApp Business
+   Account ID of the free test number.
+3. Add your number: on API Setup, under "To", click "Manage phone number list",
+   add your WhatsApp number with country code (+91 ...) and enter the code
+   WhatsApp sends you.
+4. Permanent token: business.facebook.com > Settings > Users > System users >
+   add an Admin user > Assign assets (FetchJob app + WhatsApp account, full
+   control) > Generate token (never expires) with whatsapp_business_messaging
+   and whatsapp_business_management.
+5. Job Agent: bell icon > Settings > Phone alerts > WhatsApp: FetchJob. Paste
+   your number, token and both IDs, click Connect. Meta reviews the FetchJob
+   message (usually minutes). Click "Check approval" to refresh.
+6. Save the test number in your phone contacts as "FetchJob".
+
+
+PHONE ALERTS (optional, free, Telegram)
+---------------------------------------
+1. In Telegram, open @BotFather, send /newbot, choose a name and a username
+   ending in "bot". BotFather replies with a token.
+2. In Job Agent: bell icon > Settings > Phone alerts. Paste the token, click Connect.
+3. Open your new bot in Telegram, press Start, then click Connect again.
+4. Pick the minimum match and click "Send test message".
+Alerts include the job title, company, location and link. With Auto-prepare on,
+the tailored resume PDF is also sent to your own bot. Job Agent must be running on the PC for alerts to arrive.
+
+
+GOOD TO KNOW
+------------
+- Job Agent works for any career field: your resume sets the field and job titles.
+- It never logs in to your LinkedIn or Naukri account and never submits anything
+  for you.
+- Job listings are read from the public LinkedIn and Naukri pages. If one of
+  those sites changes or limits requests, that source may stop working for a
+  while.
+- Uploading a new resume clears the job list and starts a new search for it.
+- Naukri needs Google Chrome or Microsoft Edge installed.
+- Another program already using port 4321? Close it, or set JOB_AGENT_PORT to
+  another number before starting.
+- To move to a new computer, copy the whole folder. Your data is in
+  profile.json, tracker.csv, resume\ and output\.
