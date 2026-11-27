@@ -5,17 +5,17 @@ A job search assistant for Windows that works from your own resume. Upload your 
 It runs only on your own computer at http://127.0.0.1:4321. Your resume and profile stay on your PC. It never logs in to job sites and never applies for you: you press the final Submit on each job yourself.
 
 ## Download (Windows)
-1. Go to the [latest release](../../releases/latest) and download **JobAgent.zip**. Node.js is included, so nothing needs installing.
+1. Go to the [latest release](../../releases/latest) and download **JobAgent.zip**. Python is included, so nothing needs installing.
 2. Unzip it to a normal folder, for example `Documents\JobAgent` (don't run it from inside the zip).
 3. Double-click **Start Job Agent.bat**. Job Agent opens in Chrome.
 4. Click **Upload my resume** (PDF, DOCX or TXT). Your profile is filled in and the first job search starts.
 
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Google Chrome or Microsoft Edge is needed for Naukri. `HOW TO USE.txt` inside the zip has the full steps, including phone alerts.
 
-**Run from the source code instead:** install [Node.js](https://nodejs.org) 18 or newer, download this repository (Code > Download ZIP), unzip it and double-click **Start Job Agent.bat**. There are no npm packages to install.
+**Run from the source code instead:** install [Python](https://www.python.org/downloads/) 3.10 or newer, download this repository (Code > Download ZIP), unzip it and double-click **Start Job Agent.bat**. There are no pip packages to install.
 
 ## Start
-Double-click **Start Job Agent.bat**. The app opens in **Google Chrome**, even if another browser is your Windows default. Clicking a Windows notification also opens Chrome, through a per-user `jobagent:` link registered under HKEY_CURRENT_USER. Without Chrome, the default browser is used. Keep the black window open while you use it, and close it to stop. Needs Node.js 18+.
+Double-click **Start Job Agent.bat**. The app opens in **Google Chrome**, even if another browser is your Windows default. Clicking a Windows notification also opens Chrome, through a per-user `jobagent:` link registered under HKEY_CURRENT_USER. Without Chrome, the default browser is used. Keep the black window open while you use it, and close it to stop. Needs Python 3.10+ (or the bundled one in JobAgent.zip).
 
 ## Home: Recent Jobs
 The home page lists jobs that match your resume, posted in the **last 24 hours** on **LinkedIn** and **Naukri**, newest first: job title, experience, source and application link.
@@ -170,11 +170,11 @@ Skills 50%, experience 20%, role 10%, location 10%, salary 10%. Then -10 per mis
 - `feed.json`, `notify.json` (includes your Telegram/WhatsApp tokens), `prepared.json`, `followups.json`, `alerts.json`, `background.log`, `resume/`, `output/`: your own data. They are listed in `.gitignore` and left out of the share zip, so they are never published.
 
 ## Share with someone
-1. Run `node tools/make-share-package.js` (or ask Kiro to rebuild the package).
-2. Attach `dist/JobAgent.zip` (about 25 MB) to a GitHub release and share the release link, or send the zip by Google Drive, OneDrive or USB.
+1. Run `py tools/make-share-package.py` (or ask Kiro to rebuild the package). The first build downloads the official embeddable Python from python.org (about 11 MB) and keeps it in `dist/.cache`.
+2. Attach `dist/JobAgent.zip` (about 13 MB) to a GitHub release and share the release link, or send the zip by Google Drive, OneDrive or USB.
 3. They unzip it, double-click **Start Job Agent.bat**, and follow the welcome screen. `HOW TO USE.txt` inside has the steps.
 
-The package includes the app and its own Node.js, so nothing needs installing. It never includes your profile, resume, tracker, generated documents, alerts, notifications or job lists, and the build stops if your name, email, phone or LinkedIn is found in any file. Each person gets their own empty profile on first start. Rebuild the zip after changing the app, so they get the latest version.
+The package includes the app and its own Python, so nothing needs installing. It never includes your profile, resume, tracker, generated documents, alerts, notifications or job lists, and the build stops if your name, email, phone or LinkedIn is found in any file. Each person gets their own empty profile on first start. Rebuild the zip after changing the app, so they get the latest version.
 
 ## Command line (optional)
-`node agent.js help` lists commands for the same features: analyze text files in `jobs/inbox`, list, apply, status, prep.
+`py agent.py help` lists commands for the same features: analyze text files in `jobs/inbox`, list, apply, status, prep.

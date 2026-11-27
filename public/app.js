@@ -1,5 +1,5 @@
 'use strict';
-/* Job Agent - browser UI. Talks to the local server (server.js) only. */
+/* Job Agent - browser UI. Talks to the local server (server.py) only. */
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

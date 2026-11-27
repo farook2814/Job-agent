@@ -6,7 +6,8 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
 sh.CurrentDirectory = dir
-nodeExe = dir & "\runtime\node.exe"
-If Not fso.FileExists(nodeExe) Then nodeExe = "node"
+' pythonw runs Python without a console window. Bundled copy first, otherwise the installed one (via the py launcher).
+pyExe = dir & "\runtime\python\pythonw.exe"
+If Not fso.FileExists(pyExe) Then pyExe = "pyw"
 ' Output goes to background.log, since there is no window to show errors.
-sh.Run "cmd /c """"" & nodeExe & """ server.js --no-open >> background.log 2>&1""", 0, False
+sh.Run "cmd /c """"" & pyExe & """ server.py --no-open >> background.log 2>&1""", 0, False

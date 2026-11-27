@@ -17,6 +17,8 @@ followups.json
 dist/
 runtime/
 node_modules/
+__pycache__/
+*.pyc
 
 # Temporary test pages
 zz*.html
