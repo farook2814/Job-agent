@@ -40,6 +40,8 @@ from lib.score import quickMatch, topPick  # noqa: E402
 from lib import fields as FIELDS  # noqa: E402
 from lib import notify  # noqa: E402
 from lib import prepare  # noqa: E402
+from lib import auth  # noqa: E402
+from http.cookies import SimpleCookie, CookieError  # noqa: E402
 
 LOCK = util.APP_LOCK
 ARGV = sys.argv[1:]
@@ -146,6 +148,21 @@ ALERT_ID_RE = re.compile(r'^A[a-z0-9]{4,24}$')
 PDF_RE = re.compile(r'^/resume/(J[0-9]{3,})\.pdf$', re.I)
 RESUME_RE = re.compile(r'^/resume/(J[0-9]{3,})$', re.I)
 
+# Without a login, only the login page and what it needs (styles, icons) can be opened.
+OPEN_PATHS = {'/login', '/login.js', '/style.css', '/theme.css', '/mobile.css', '/manifest.webmanifest',
+              '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'}
+OPEN_API = {('GET', '/api/auth/status'), ('POST', '/api/auth/login')}
+COOKIE_MAX_AGE = auth.SESSION_DAYS * 86400
+
+
+def session_cookie(token):
+    # HttpOnly: page scripts can't read it. SameSite=Lax: other sites can't send it with their requests.
+    # (No "Secure" flag: phones reach Job Agent over plain http on your Wi-Fi.)
+    return f'{auth.COOKIE}={token}; Path=/; Max-Age={COOKIE_MAX_AGE}; HttpOnly; SameSite=Lax'
+
+
+CLEAR_COOKIE = f'{auth.COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax'
+
 MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
         '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8'}
 
@@ -241,11 +258,41 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self): self.route()
     def do_HEAD(self): self.route()
 
+    def session_token(self):
+        c = SimpleCookie()
+        try:
+            c.load(self.headers.get('Cookie') or '')
+        except CookieError:
+            return None
+        m = c.get(auth.COOKIE)
+        return m.value if m else None
+
+    def check_access(self, pathname, url):
+        """Who may open what. No password: only this PC. Password set: every device logs in first."""
+        if not auth.hostAllowed(self.headers.get('Host')):
+            self.send(400, 'Unknown host. Open Job Agent at its IP address.', 'text/plain')
+        self.client_local = auth.isLocal(self.client_address[0])
+        self.token = self.session_token()
+        self.password_set = auth.passwordSet()
+        if not self.password_set and not self.client_local:
+            self.send(403, 'Phone access is off. Turn it on in Job Agent on the PC (Settings > Login & phone).', 'text/plain')
+        self.authed = (not self.password_set) or auth.checkSession(self.token)
+        if self.authed or pathname in OPEN_PATHS or (self.command, pathname) in OPEN_API:
+            return
+        if pathname.startswith('/api/'):
+            raise core.AppError('Please log in', 401, {'login': True})
+        if self.command in ('GET', 'HEAD'):
+            target = pathname + (f'?{url.query}' if url.query else '')
+            nxt = '' if target in ('/', '/index.html') else '?next=' + urllib.parse.quote(target, safe='')
+            self.send(302, 'Please log in', 'text/plain', {'Location': '/login' + nxt})
+        raise core.AppError('Please log in', 401, {'login': True})
+
     def route(self):
         try:
             url = urllib.parse.urlsplit(self.path)
             self.query = urllib.parse.parse_qs(url.query)
             pathname = url.path or '/'
+            self.check_access(pathname, url)
             if pathname.startswith('/api/'):
                 self.handle_api(pathname)
             self.handle_page(pathname)
@@ -267,6 +314,10 @@ class Handler(BaseHTTPRequestHandler):
     def handle_page(self, pathname):
         m = self.command
         view = (self.query.get('view') or [''])[0] == '1'
+        if pathname == '/login' and m in ('GET', 'HEAD'):
+            if not self.password_set:
+                self.send(302, 'No password is set', 'text/plain', {'Location': '/'})
+            self.serve_static('/login.html')
         if pathname == '/resume/base' and m == 'GET':
             with LOCK:
                 html = core.baseResumeHtml()
@@ -311,6 +362,9 @@ class Handler(BaseHTTPRequestHandler):
         # Blocks other websites from silently calling this local API (custom header forces a CORS preflight we never allow).
         if m != 'GET' and self.headers.get('x-job-agent') != '1':
             raise core.AppError('Forbidden', 403)
+
+        if p1 == 'auth':
+            self.handle_auth(m, p2, n)
 
         if p1 == 'jobs' and n == 2:
             if m == 'GET':
@@ -562,6 +616,47 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, r)
         raise core.AppError('Not found', 404)
 
+    # ---------------------------------------------------------------- login & phone access
+    def auth_status(self):
+        s = {'passwordSet': self.password_set, 'loggedIn': bool(self.password_set and self.authed), 'local': self.client_local,
+             'minLength': auth.MIN_LENGTH}
+        if self.authed:
+            urls, error = lan_status()
+            s.update(phoneAccess=auth.phoneAccess(), phoneUrls=urls, phoneError=error, devices=auth.sessionCount() if self.password_set else 0)
+        return s
+
+    def handle_auth(self, m, p2, n):
+        ua = self.headers.get('User-Agent') or ''
+        if p2 == 'status' and m == 'GET':
+            self.send(200, self.auth_status())
+        if p2 == 'login' and m == 'POST':
+            b = self.body_dict()
+            token = auth.login(b.get('password'), self.client_address[0], ua)
+            self.send(200, {'ok': True}, headers={'Set-Cookie': session_cookie(token)})
+        if p2 == 'logout' and m == 'POST':
+            auth.logout(self.token)
+            self.send(200, {'ok': True}, headers={'Set-Cookie': CLEAR_COOKIE})
+        # Everything below changes how Job Agent is protected, so it only works on the PC itself, never from a phone.
+        if p2 in ('password', 'phone', 'logout-others') and not self.client_local:
+            raise core.AppError('Change this on the PC where Job Agent runs', 403)
+        if p2 == 'password' and m == 'POST':
+            b = self.body_dict()
+            token = auth.setPassword(b.get('new'), b.get('current'), ua)
+            self.password_set = self.authed = True
+            self.send(200, {**self.auth_status(), 'ok': True}, headers={'Set-Cookie': session_cookie(token)})
+        if p2 == 'password' and m == 'DELETE':
+            auth.removePassword(self.body_dict().get('current'))
+            sync_lan()
+            self.password_set, self.authed = False, True
+            self.send(200, {**self.auth_status(), 'ok': True}, headers={'Set-Cookie': CLEAR_COOKIE})
+        if p2 == 'phone' and m == 'POST':
+            auth.setPhoneAccess(_truthy(self.body_dict().get('enabled')))
+            sync_lan()
+            self.send(200, self.auth_status())
+        if p2 == 'logout-others' and m == 'POST':
+            self.send(200, {'loggedOut': auth.logoutOthers(self.token), 'devices': auth.sessionCount()})
+        raise core.AppError('Not found', 404)
+
     # ---------------------------------------------------------------- larger handlers
     def feed_payload(self):
         f = feed.getFeed(intervalHours=notify.intervalMinutes() / 60)
@@ -648,6 +743,64 @@ class Server(ThreadingHTTPServer):
         super().server_bind()
 
 
+# ---------------------------------------------------------------- phone access (Wi-Fi listeners)
+# The main listener is always 127.0.0.1 (this PC only). With phone access on, one more listener per Wi-Fi /
+# network address of this PC answers phones on the same network; every request there needs a login.
+_lan = {}          # ip -> Server
+_lan_error = ''
+_lan_lock = threading.Lock()
+
+
+def _stop_server(srv):
+    try:
+        srv.shutdown()
+    finally:
+        srv.server_close()
+
+
+def sync_lan():
+    """Opens or closes the Wi-Fi listeners to match the phone access switch and this PC's current addresses."""
+    global _lan_error
+    with _lan_lock:
+        want = auth.lanAddresses() if auth.phoneAccess() else []
+        for ip in list(_lan):
+            if ip not in want:
+                threading.Thread(target=_stop_server, args=(_lan.pop(ip),), daemon=True).start()
+        errors = []
+        for ip in want:
+            if ip in _lan:
+                continue
+            try:
+                srv = Server((ip, PORT), Handler)
+            except OSError as e:
+                errors.append(f'{ip}: {e.strerror or e}')
+                continue
+            threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.5}, daemon=True).start()
+            _lan[ip] = srv
+            print(f'Phone access on: http://{ip}:{PORT}')
+        if errors:
+            _lan_error = 'Could not open phone access on ' + '; '.join(errors)
+        elif auth.phoneAccess() and not want:
+            _lan_error = 'This PC is not connected to a Wi-Fi or home network right now.'
+        else:
+            _lan_error = ''
+
+
+def lan_status():
+    with _lan_lock:
+        return [f'http://{ip}:{PORT}' for ip in _lan], _lan_error
+
+
+def lan_watch():
+    # Wi-Fi addresses change (another network, router restart): keep the listeners in step.
+    while True:
+        time.sleep(30)
+        try:
+            sync_lan()
+        except Exception as e:
+            log_error('phone access check failed:', e)
+
+
 def addr_in_use(e):
     return (getattr(e, 'errno', None) in (errno.EADDRINUSE, 10048, errno.EACCES, 10013)
             or getattr(e, 'winerror', None) in (10048, 10013))
@@ -715,6 +868,8 @@ def main():
     print('Keep this window open while you use the app. Close it (or press Ctrl+C) to stop.')
     if '--no-open' not in ARGV:
         openTarget(url + START_PATH)
+    sync_lan()
+    threading.Thread(target=lan_watch, daemon=True).start()
     if not NO_FEED:
         threading.Thread(target=background_loop, daemon=True).start()
     try:

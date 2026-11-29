@@ -31,6 +31,7 @@ Job Application Agent (CLI). For the app, run: py server.py
   py agent.py apply <ID> [--force]   Open apply page + resume, copy email, mark Applied
   py agent.py status <ID> <Status> [note]   Statuses: {', '.join(core.STATUSES)}
   py agent.py prep <ID>              Generate interview prep
+  py agent.py reset-password         Forgot the login password: remove it and log out every device
 """)
 
 
@@ -106,6 +107,12 @@ def main():
             print(f"{res['record']['ID']} -> {res['record']['Status']}" + (f"\nInterview prep: {prep['file']}" if prep else ''))
         elif c == 'prep':
             print(f"Interview prep: {core.generatePrep(arg(0))['file']}")
+        elif c == 'reset-password':
+            from lib import auth
+            had = auth.passwordSet()
+            auth.reset()
+            print('Password removed, every device logged out and phone access turned off.' if had else 'No password was set.')
+            print('Open Job Agent on this PC and set a new one in Settings > Login & phone.')
         else:
             help()
     except Exception as e:

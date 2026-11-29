@@ -11,6 +11,8 @@ feed.json
 notify.json
 prepared.json
 followups.json
+auth.json
+auth.json.tmp
 *.log
 
 # Build output and local tools

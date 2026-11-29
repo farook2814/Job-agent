@@ -169,6 +169,13 @@ Skills 50%, experience 20%, role 10%, location 10%, salary 10%. Then -10 per mis
 - `profile.json`: your profile (edited via the Profile tab).
 - `feed.json`, `notify.json` (includes your Telegram/WhatsApp tokens), `prepared.json`, `followups.json`, `alerts.json`, `background.log`, `resume/`, `output/`: your own data. They are listed in `.gitignore` and left out of the share zip, so they are never published.
 
+## Use it on your phone
+1. On the PC, open **Settings > Login & phone** and set a password. From then on every device logs in once (and stays logged in for 30 days), this PC too.
+2. Turn on **Phone access over Wi-Fi**. Job Agent shows the address to open, for example `http://192.168.1.5:4321`. If Windows asks whether Python may use networks, allow **Private networks**.
+3. On your phone, connected to the same Wi-Fi, open that address in Chrome or Safari, log in, and choose **Add to Home screen**. Job Agent then opens from its own icon, with a phone layout.
+
+The PC must be on with Job Agent running. Use phone access on your home Wi-Fi, not on public or office networks. The password, phone access and logged-in devices can only be changed on the PC. The password is stored only as a salted hash in `auth.json`, which is never shared. Forgot it? Run `py agent.py reset-password` on the PC.
+
 ## Share with someone
 1. Run `py tools/make-share-package.py` (or ask Kiro to rebuild the package). The first build downloads the official embeddable Python from python.org (about 11 MB) and keeps it in `dist/.cache`.
 2. Attach `dist/JobAgent.zip` (about 13 MB) to a GitHub release and share the release link, or send the zip by Google Drive, OneDrive or USB.

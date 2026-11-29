@@ -442,6 +442,7 @@
     <div class="subtabs" role="tablist" aria-label="Notifications">
       <button role="tab" data-ntab="recent" aria-selected="true">Recent</button>
       <button role="tab" data-ntab="settings" aria-selected="false" tabindex="-1">Settings</button>
+      <button role="tab" data-ntab="access" aria-selected="false" tabindex="-1">Login &amp; phone</button>
     </div>
     <div class="dlg-body">
       <div id="nRecent"></div>
@@ -585,6 +586,9 @@
         </fieldset>
         <p class="muted small" id="nSaveState" role="status" aria-live="polite">Changes save automatically.</p>
       </form>
+      <!-- Password login and phone access: filled in by app.js (renderAccess). Kept outside the form above,
+           which saves notification settings on every change. -->
+      <div id="nAccess" hidden></div>
     </div>
   </dialog>
 

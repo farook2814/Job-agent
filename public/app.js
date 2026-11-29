@@ -17,6 +17,10 @@ async function api(url, { method = 'GET', body } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
+  // Logged out (or the login expired): go to the login page, then come back here.
+  if (res.status === 401 && data.login && !location.pathname.startsWith('/login')) {
+    location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+  }
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`);
     Object.assign(err, data, { httpStatus: res.status });
@@ -1652,6 +1656,117 @@ function selectNotifyTab(name) {
   }
   $('#nRecent').hidden = name !== 'recent';
   $('#nSettings').hidden = name !== 'settings';
+  $('#nAccess').hidden = name !== 'access';
+  if (name === 'access') loadAuth().catch((e) => toast(e.message, true));
+}
+
+// ---- Settings > Login & phone: password, phone access over Wi-Fi, logged-in devices
+async function loadAuth() {
+  state.auth = await api('/api/auth/status');
+  renderAccess();
+}
+
+function renderAccess() {
+  const a = state.auth;
+  const box = $('#nAccess');
+  if (!a) return;
+  const pwFields = (withCurrent) => `<div class="grid${withCurrent ? ' three' : ''}">
+      ${withCurrent ? '<label>Current password <input type="password" id="accCur" autocomplete="current-password"></label>' : ''}
+      <label>New password <input type="password" id="accNew" autocomplete="new-password"></label>
+      <label>Repeat new password <input type="password" id="accNew2" autocomplete="new-password"></label>
+    </div>`;
+  const msg = '<p class="muted small" id="accMsg" role="status" aria-live="polite"></p>';
+  if (!a.local) {
+    box.innerHTML = `<fieldset><legend>Login</legend>
+      <p style="margin-top:0">You're logged in on this device.</p>
+      <p class="muted small">The password and phone access can only be changed on the PC where Job Agent runs.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-acc="logout">Log out</button></div></fieldset>`;
+    return;
+  }
+  if (!a.passwordSet) {
+    box.innerHTML = `<fieldset><legend>Password</legend>
+      <p class="muted small" style="margin-top:0">No password yet, so only this PC can open Job Agent. Set one to use Job Agent on your phone.
+        After that, every device logs in once and stays logged in for 30 days, this PC too.</p>
+      ${pwFields(false)}
+      <p class="muted small">At least ${esc(a.minLength)} characters. A short sentence is easy to remember and hard to guess. If you forget it, run <code>py agent.py reset-password</code> on this PC.</p>
+      <div class="actions"><button type="button" class="btn primary" data-acc="set">Set password</button></div>${msg}</fieldset>`;
+    return;
+  }
+  const urls = a.phoneUrls || [];
+  const steps = urls.length ? `<p style="margin-bottom:4px">On your phone, open:</p>
+      ${urls.map((u) => `<p class="acc-url"><code>${esc(u)}</code> <button type="button" class="btn ghost small" data-copy="${esc(u)}">Copy</button></p>`).join('')}
+      <ol class="phone-steps">
+        <li>Connect your phone to the same Wi-Fi as this PC.</li>
+        <li>Open the address above in Chrome (Android) or Safari (iPhone), and log in with your password.</li>
+        <li>Add it to your home screen: Chrome menu &#8942; &gt; <strong>Add to Home screen</strong>, or in Safari Share &gt; <strong>Add to Home Screen</strong>.</li>
+      </ol>
+      <p class="muted small">Phone can't open it? Windows Firewall may be blocking it. If Windows asked whether Python may use networks, it needs <strong>Private networks</strong> allowed. Company laptops and public Wi-Fi often block this completely.</p>` : '';
+  box.innerHTML = `
+    <fieldset><legend>Open Job Agent on my phone</legend>
+      <label class="switch-row"><input type="checkbox" id="accPhone" ${a.phoneAccess ? 'checked' : ''}> <span><strong>Phone access over Wi-Fi</strong><br>
+        <span class="muted small">Works while your phone is on the same Wi-Fi as this PC and Job Agent is running here. Every phone logs in with your password. Use it on your home Wi-Fi, not on public or office networks.</span></span></label>
+      ${a.phoneAccess ? steps : ''}
+      ${a.phoneError ? `<p class="small" role="alert" style="color:var(--bad)">${esc(a.phoneError)}</p>` : ''}
+    </fieldset>
+    <fieldset><legend>Logged-in devices</legend>
+      <p class="muted small" style="margin-top:0">${esc(a.devices)} device${a.devices === 1 ? '' : 's'} logged in. Each stays logged in for 30 days.</p>
+      <div class="actions">
+        <button type="button" class="btn ghost small" data-acc="others">Log out other devices</button>
+        <button type="button" class="btn ghost small" data-acc="logout">Log out here</button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Password</legend>
+      ${pwFields(true)}
+      <div class="actions">
+        <button type="button" class="btn secondary small" data-acc="change">Change password</button>
+        <button type="button" class="btn ghost small danger" data-acc="remove">Remove password</button>
+      </div>
+      <p class="muted small">Changing the password logs out every other device. Removing it needs only the current password, logs out every device and turns phone access off.</p>${msg}
+    </fieldset>`;
+}
+
+async function accessAction(btn) {
+  const act = btn.dataset.acc;
+  const val = (id) => ($(id) ? $(id).value : '');
+  const say = (text, bad = true) => { const m = $('#accMsg'); if (m) { m.textContent = text; m.style.color = bad ? 'var(--bad)' : ''; } else if (text) toast(text, bad); };
+  if (act === 'set' || act === 'change') {
+    const n1 = val('#accNew');
+    if (act === 'change' && !val('#accCur')) { say('Enter your current password.'); return; }
+    if (n1.length < state.auth.minLength) { say(`Use at least ${state.auth.minLength} characters for the new password.`); return; }
+    if (n1 !== val('#accNew2')) { say("The two new passwords don't match."); return; }
+    await busy(btn, async () => {
+      try {
+        state.auth = await api('/api/auth/password', { method: 'POST', body: { new: n1, current: act === 'change' ? val('#accCur') : undefined } });
+        renderAccess();
+        toast(act === 'set' ? 'Password set. You can now turn on phone access.' : 'Password changed. Other devices were logged out.');
+      } catch (e) { say(e.message); }
+    });
+    return;
+  }
+  if (act === 'remove') {
+    if (!val('#accCur')) { say('Enter your current password to remove it.'); return; }
+    if (!confirm('Remove the password? Phone access turns off and only this PC can open Job Agent.')) return;
+    await busy(btn, async () => {
+      try {
+        state.auth = await api('/api/auth/password', { method: 'DELETE', body: { current: val('#accCur') } });
+        renderAccess();
+        toast('Password removed. Only this PC can open Job Agent.');
+      } catch (e) { say(e.message); }
+    });
+    return;
+  }
+  if (act === 'others') {
+    await busy(btn, async () => {
+      const r = await api('/api/auth/logout-others', { method: 'POST' });
+      toast(r.loggedOut ? `Logged out ${r.loggedOut} other device${r.loggedOut === 1 ? '' : 's'}` : 'No other devices were logged in');
+      await loadAuth();
+    });
+    return;
+  }
+  if (act === 'logout') {
+    await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    location.href = '/login';
+  }
 }
 
 async function openNotify(tab = 'recent') {
@@ -1754,6 +1869,26 @@ function wireNotify() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#bellPop').hidden) hideBellPop(); });
   wireTablist($('#notifyDialog .subtabs'), (t) => selectNotifyTab(t.dataset.ntab));
   $$('#notifyDialog [data-close]').forEach((b) => { b.onclick = () => $('#notifyDialog').close(); });
+  $('#nAccess').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { copyText(c.dataset.copy, 'Address copied'); return; }
+    const b = e.target.closest('[data-acc]');
+    if (b) accessAction(b).catch((err) => toast(err.message, true));
+  });
+  $('#nAccess').addEventListener('change', async (e) => {
+    if (e.target.id !== 'accPhone') return;
+    const on = e.target.checked;
+    e.target.disabled = true;
+    try {
+      state.auth = await api('/api/auth/phone', { method: 'POST', body: { enabled: on } });
+      renderAccess();
+      toast(on ? 'Phone access is on' : 'Phone access is off');
+    } catch (err) {
+      e.target.checked = !on;
+      e.target.disabled = false;
+      toast(err.message, true);
+    }
+  });
   $('#notifyDialog').addEventListener('click', (e) => {
     const b = e.target.closest('[data-feed-apply]');
     if (b) busy(b, () => applyFeed(b.dataset.feedApply));

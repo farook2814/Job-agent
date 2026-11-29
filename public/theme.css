@@ -288,3 +288,6 @@ details.channel { border-radius: 12px; background: #fcfcff; }
 .bar i { background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; }
 .ring span { font-family: var(--font-display); }
 .chip { border-radius: 999px; }
+/* Settings > Login & phone: the address to open on the phone */
+.acc-url { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+.acc-url code { font-size: 16px; font-weight: 650; background: #eef0ff; color: #312e81; padding: 6px 10px; border-radius: 8px; word-break: break-all; }

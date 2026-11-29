@@ -120,7 +120,7 @@ def main():
     except Exception:
         pass  # no profile on this machine
     needles = [str(s).lower() for s in secrets if s and len(str(s).strip()) >= 5]
-    forbidden_files = ['profile.json', 'tracker.csv', 'feed.json', 'notify.json', 'alerts.json', 'prepared.json', 'followups.json']
+    forbidden_files = ['profile.json', 'tracker.csv', 'feed.json', 'notify.json', 'alerts.json', 'prepared.json', 'followups.json', 'auth.json']
     problems = []
     runtime_dir = os.path.join(OUT, 'runtime') + os.sep
     for f in walk(OUT):
