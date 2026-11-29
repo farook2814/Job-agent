@@ -146,7 +146,8 @@ ALERT_ID_RE = re.compile(r'^A[a-z0-9]{4,24}$')
 PDF_RE = re.compile(r'^/resume/(J[0-9]{3,})\.pdf$', re.I)
 RESUME_RE = re.compile(r'^/resume/(J[0-9]{3,})$', re.I)
 
-MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml'}
+MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
+        '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8'}
 
 
 class Reply(Exception):
