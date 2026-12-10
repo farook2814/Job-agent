@@ -2222,7 +2222,24 @@ function init() {
     const b = e.target.closest('[data-feed-apply]');
     if (b) busy(b, () => applyFeed(b.dataset.feedApply));
   });
-  // Scheduled checks run on the server; poll so their new jobs pop up on whichever tab is open.
+  // Scheduled checks run on the server. Ask it every 5 s (a tiny request) whether a check started or finished, and
+  // reload the list only then: new jobs, NEW tags, the bell pop-up and counts show up right away. Also looks
+  // straight away when you come back to this tab or window. Paused while the page is hidden.
+  let watching = false;
+  const watchFeed = async () => {
+    if (document.hidden || watching || !state.feed) return;
+    watching = true;
+    try {
+      const s = await api('/api/feed/status');
+      const startedOrStopped = s.running !== !!state.feed.running;
+      const newResult = !s.running && s.finishedAt && s.finishedAt !== state.lastRunSeen;
+      if (startedOrStopped || newResult) await loadFeed();
+    } catch { /* server busy or restarting: look again in 5 s */ } finally { watching = false; }
+  };
+  setInterval(watchFeed, 5000);
+  document.addEventListener('visibilitychange', watchFeed);
+  window.addEventListener('focus', watchFeed);
+  // Safety net: a full reload every 2 minutes, in case a status answer was missed.
   setInterval(() => { if (!state.feed || !state.feed.running) loadFeed(); }, 2 * 60 * 1000);
   if ($('#panel-jobs').hidden) loadFeed();
 }

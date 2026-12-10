@@ -397,6 +397,11 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     f = self.feed_payload()
                 self.send(200, f)
+            # Tiny "did anything change?" answer. The home page asks for it every few seconds, and loads the whole
+            # list only when a check has started or finished, so new jobs show up at once.
+            if p2 == 'status' and m == 'GET':
+                last = feed.getLastRun() or {}
+                self.send(200, {'running': bool(feed.isRunning()), 'finishedAt': last.get('finishedAt')})
             if p2 == 'refresh' and m == 'POST':
                 self.send(202, feed.refresh(manual=True))
             # Mark jobs as read: { ids: [...] } or { all: true }.
