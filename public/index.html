@@ -129,13 +129,25 @@
           <label>Source
             <select id="feedSource"><option value="">All</option><option>LinkedIn</option><option>Naukri</option></select></label>
           <div class="ff-checks">
-            <label class="inline check"><input type="checkbox" id="fNoExp" checked> Include "Not stated"</label>
-            <label class="inline check"><input type="checkbox" id="feedHideApplied" checked> Hide applied</label>
-            <label class="inline check"><input type="checkbox" id="fUnread"> Unread only</label>
             <label class="inline check" title="Posted in the last 12 hours, 60%+ resume match, experience close to yours"><input type="checkbox" id="fTop"> Top picks only</label>
-            <label class="inline check" title="Leave out jobs marked 'may not fit' (other field, senior title, more experience than you have)"><input type="checkbox" id="fFit"> Only jobs that fit my resume</label>
-            <label class="inline">Sort
-              <select id="fSort"><option value="apply">Apply first (top picks, then best match)</option><option value="new">Newest first</option><option value="match">Best match first</option></select></label>
+            <!-- One drop-down for how the list is ordered and which jobs it shows. The controls keep their ids
+                 (fSort, fNoExp, feedHideApplied, fUnread, fFit), so the filter code in app.js is unchanged. -->
+            <details class="sortmenu" id="sortMenu">
+              <summary aria-haspopup="true"><span class="sm-label">Sort &amp; show</span> <span class="sm-now" id="sortNow"></span> <span class="sm-badge" id="sortBadge" hidden></span></summary>
+              <div class="sm-panel">
+                <p class="sm-head" id="smSortHead">Sort by</p>
+                <div id="fSort" role="radiogroup" aria-labelledby="smSortHead">
+                  <label class="sm-opt"><input type="radio" name="fSortChoice" value="apply" checked> <span>Apply first <small>top picks, then best match</small></span></label>
+                  <label class="sm-opt"><input type="radio" name="fSortChoice" value="new"> <span>Newest first</span></label>
+                  <label class="sm-opt"><input type="radio" name="fSortChoice" value="match"> <span>Best match first</span></label>
+                </div>
+                <p class="sm-head">Show</p>
+                <label class="sm-opt"><input type="checkbox" id="fNoExp" checked> <span>Include jobs that don't state experience</span></label>
+                <label class="sm-opt"><input type="checkbox" id="feedHideApplied" checked> <span>Hide jobs I applied to</span></label>
+                <label class="sm-opt"><input type="checkbox" id="fUnread"> <span>Unread only</span></label>
+                <label class="sm-opt" title="Leave out jobs marked 'may not fit' (other field, senior title, more experience than you have)"><input type="checkbox" id="fFit"> <span>Only jobs that fit my resume</span></label>
+              </div>
+            </details>
           </div>
           <div class="ff-end">
             <span class="muted small" id="feedShown" aria-live="polite"></span>

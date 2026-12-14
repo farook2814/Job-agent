@@ -291,3 +291,27 @@ details.channel { border-radius: 12px; background: #fcfcff; }
 /* Settings > Login & phone: the address to open on the phone */
 .acc-url { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
 .acc-url code { font-size: 16px; font-weight: 650; background: #eef0ff; color: #312e81; padding: 6px 10px; border-radius: 8px; word-break: break-all; }
+
+/* Home page: "Sort & show" drop-down (sort order plus the Show options) */
+.sortmenu { position: relative; margin-left: auto; }
+.sortmenu > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; font-weight: 600; color: #344054; }
+.sortmenu > summary::-webkit-details-marker { display: none; }
+.sortmenu > summary::after { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid #5d667a; transition: transform .15s; }
+.sortmenu[open] > summary::after { transform: rotate(180deg); }
+.sortmenu > summary:hover { border-color: #c7cbff; background: #f7f8ff; }
+.sortmenu > summary:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--primary); }
+.sortmenu[open] > summary { border-color: #c7cbff; background: #eef0ff; color: #3730a3; }
+.sm-now { font-weight: 500; color: var(--muted); }
+.sm-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+  display: inline-grid; place-items: center; }
+.sm-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 330px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 8px 8px 10px; }
+.sm-head { margin: 6px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.sortmenu .sm-opt { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 9px; cursor: pointer;
+  font-size: 14px; font-weight: 550; color: #1d2433; }
+.sortmenu .sm-opt:hover { background: #f4f5ff; }
+.sortmenu .sm-opt:has(input:checked) { color: #3730a3; }
+.sortmenu .sm-opt input { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; box-shadow: none; }
+.sortmenu .sm-opt small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }

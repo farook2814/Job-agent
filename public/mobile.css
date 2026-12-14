@@ -25,8 +25,12 @@
   .kpis { gap: 10px; }
   .kpi .k-value { font-size: 24px; }
   .feed-filters { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
-  .ff-checks label.inline:not(.check) { flex: 1 1 100%; min-width: 0; }
-  .ff-checks label.inline:not(.check) select { flex: 1; min-width: 0; width: auto; }
+  /* "Sort & show" takes the full row; its panel opens under it at the same width, with big touch targets. */
+  .sortmenu { margin-left: 0; flex: 1 1 100%; }
+  .sortmenu > summary { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 14px; justify-content: flex-start; }
+  .sortmenu > summary::after { margin-left: auto; }
+  .sm-panel { position: static; width: auto; max-width: none; margin-top: 8px; box-shadow: none; }
+  .sortmenu .sm-opt { min-height: 44px; font-size: 15px; }
   .stats { gap: 8px; }
 
   /* ---- tables -> cards */

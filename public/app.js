@@ -465,7 +465,14 @@ function renderFeed() {
   const tn = $('#topNote');
   tn.hidden = !picks.length;
   tn.innerHTML = picks.length ? `<strong>${picks.length} top pick${picks.length > 1 ? 's' : ''} to apply to now</strong>: posted in the last 12 hours, 60%+ resume match, experience close to yours. Recruiters look hardest at the first applicants, so start with these.` : '';
-  const active = [terms.length, loc, expSel, src, !includeNoExp, unreadOnly, topOnly, fitOnly].filter(Boolean).length;
+  const active = [terms.length, loc, expSel, src, !includeNoExp, !hideApplied, unreadOnly, topOnly, fitOnly].filter(Boolean).length;
+  // The "Sort & show" button says which order is on, and how many of its "Show" options differ from the defaults.
+  $('#sortNow').textContent = { apply: 'Apply first', new: 'Newest first', match: 'Best match first' }[sort] || '';
+  const menuOn = [!includeNoExp, !hideApplied, unreadOnly, fitOnly].filter(Boolean).length;
+  const badge = $('#sortBadge');
+  badge.hidden = !menuOn;
+  badge.textContent = menuOn;
+  badge.title = `${menuOn} "Show" option${menuOn === 1 ? '' : 's'} changed`;
   $('#feedShown').textContent = `Showing ${rows.length} of ${f.jobs.length}${active ? ` · ${active} filter${active > 1 ? 's' : ''} on` : ''}`;
   $('#btnClearFilters').hidden = !active;
 
@@ -2199,6 +2206,17 @@ function init() {
     try { await api('/api/feed/refresh', { method: 'POST' }); } catch (e) { toast(e.message, true); }
     loadFeed(); // polls every 3 s until the check finishes, then shows the result
   });
+  // The sort choice is a group of radio buttons in the "Sort & show" menu. Give the group a .value like the
+  // <select> it replaced, so saving, restoring and rendering the filters treat it the same way.
+  Object.defineProperty($('#fSort'), 'value', {
+    get() { const r = this.querySelector('input:checked'); return r ? r.value : 'apply'; },
+    set(v) { const r = [...this.querySelectorAll('input')].find((i) => i.value === v); if (r) r.checked = true; },
+  });
+  // Close the menu with Escape, by clicking elsewhere, or after picking a sort order (the "Show" ticks stay open).
+  const sortMenu = $('#sortMenu');
+  document.addEventListener('click', (e) => { if (sortMenu.open && !sortMenu.contains(e.target)) sortMenu.open = false; });
+  sortMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { sortMenu.open = false; sortMenu.querySelector('summary').focus(); } });
+  $('#fSort').addEventListener('change', () => { sortMenu.open = false; });
   restoreFilters();
   // Once: switch to the new "Apply first" order (top picks on top); your later choice is kept.
   if (!localStorage.getItem('feed:sortV2')) { $('#fSort').value = 'apply'; localStorage.setItem('feed:sortV2', '1'); saveFilters(); }
