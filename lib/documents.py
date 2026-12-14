@@ -2,11 +2,14 @@
 Rule: content comes ONLY from profile.json. JD keywords the user lacks are
 reported as gaps, never inserted into the resume."""
 import functools
+import re
 
 from . import util
 from . import fields as F
 from .skills import SKILLS, BY_KEY, GAP_ADVICE, _js_re, _js_trim, _js_slice, _truthy, _js_join
 from .util import escapeHtml
+from .projects import parseProjects
+from .resumeparse import detectSkills
 
 GROUP_ORDER = ['Automation', 'Programming', 'API', 'Testing', 'Domain', 'Process', 'Tools', 'DevOps', 'Certification']
 GROUP_TITLE = {
@@ -230,6 +233,52 @@ def rankedBullets(exp, analysis, job):
     return [b.get('text') for b in sorted(items, key=functools.cmp_to_key(lambda a, b: _sign(cmp(a, b))))]
 
 
+# ---- Extra tailoring: projects from your own resume that fit THIS job.
+# Your uploaded resume can hold more than the profile keeps (a PROJECTS section, for example). For each job the projects
+# whose points match the job description best are added as a "Projects" section, most relevant first. Only your own
+# words from your own resume: nothing is written for you, so the rule above still holds.
+MAX_PROJECTS = 2
+MAX_PROJECT_BULLETS = 4
+_RE_NORM = re.compile(r'[^a-z0-9]+')
+
+
+def _norm(s):
+    return _RE_NORM.sub(' ', util.js_str(s).lower()).strip()
+
+
+def projectsForJob(profile, job, analysis):
+    if _truthy(job.get('general')):
+        return []
+    try:
+        found = parseProjects(profile.get('resumeText'))
+    except Exception:
+        return []  # an odd resume text must never break building the resume
+    if not found:
+        return []
+    w = jdWeightMap(analysis)
+    terms = jdTerms(job)
+    # A point that is already on the resume (an experience point or an achievement) is not repeated.
+    shown = {_norm(b.get('text')) for e in (profile.get('experience') or []) for b in (e.get('bullets') or [])}
+    shown |= {_norm(a) for a in (profile.get('achievements') or [])}
+    out = []
+    for idx, p in enumerate(found):
+        pts = []
+        for i, text in enumerate(p['bullets']):
+            if _norm(text) in shown:
+                continue
+            rel = sum(w.get(s['key'], 0) for s in detectSkills(text)) + 0.6 * min(8, bulletOverlap(text, terms))
+            pts.append({'text': text, 'rel': rel, 'i': i})
+        if not pts:
+            continue
+        pts.sort(key=lambda x: (-x['rel'], x['i']))
+        score = sum(x['rel'] for x in pts[0:3])
+        if score > 0:  # a project that has nothing to do with this job is left out
+            out.append({'score': score, 'idx': idx, 'heading': p['name'], 'sub': p['note'],
+                        'bullets': [x['text'] for x in pts[0:MAX_PROJECT_BULLETS]]})
+    out.sort(key=lambda x: (-x['score'], x['idx']))
+    return [{'heading': x['heading'], 'sub': x['sub'], 'bullets': x['bullets']} for x in out[0:MAX_PROJECTS]]
+
+
 def buildResumeModel(profile, job, analysis):
     own = rankedOwnSkills(profile, analysis)
     groups = {}
@@ -300,6 +349,7 @@ def buildResumeModel(profile, job, analysis):
     regions = _or(profile.get('preferredRegions'), [])
     m['extra'] = _js_join([x for x in [_truthy(np) and f'Notice period: {util.js_str(np)}',
                                        len(regions) and f"Open to: {_js_join(profile['preferredRegions'], ', ')}"] if _truthy(x)], ' | ')
+    m['projects'] = projectsForJob(profile, job, analysis)
     return m
 
 
@@ -319,6 +369,13 @@ def renderResumeText(m):
         for b in e['bullets']:
             L.append(f'- {util.js_str(b)}')
         L.append('')
+    if m.get('projects'):
+        L.append('PROJECTS')
+        for p in m['projects']:
+            L.append(_js_join([x for x in [p['heading'], p['sub']] if x], ' | '))
+            for b in p['bullets']:
+                L.append(f'- {util.js_str(b)}')
+            L.append('')
     L.append('ACHIEVEMENTS')
     for a in m['achievements']:
         L.append(f'- {util.js_str(a)}')
@@ -348,6 +405,13 @@ def renderResumeHtml(m, job):
     target = f'<p class="headline target">{e(m["target"])}</p>' if m['target'] else ''
     skills = nl.join(f"<p><strong>{e(g['title'])}:</strong> {', '.join(e(x) for x in g['items'])}</p>" for g in m['skillGroups'])
     exp = nl.join(f"<h3>{e(x['heading'])}</h3><p class=\"sub\">{e(x['sub'])}</p>{lst(x['bullets'])}" for x in m['experience'])
+    proj = ''
+    if m.get('projects'):
+        parts = []
+        for x in m['projects']:
+            sub = '<p class="sub">' + e(x['sub']) + '</p>' if x['sub'] else ''
+            parts.append('<h3>' + e(x['heading']) + '</h3>' + sub + lst(x['bullets']))
+        proj = '<h2>Projects</h2>\n' + nl.join(parts) + '\n'
     edu = f"<h2>Education</h2>{lst(m['education'])}" if len(m['education']) else ''
     certs = f"<h2>Certifications</h2>{lst(m['certifications'])}" if len(m['certifications']) else ''
     return f'''<!DOCTYPE html>
@@ -380,7 +444,7 @@ def renderResumeHtml(m, job):
 {skills}
 <h2>Professional Experience</h2>
 {exp}
-<h2>Achievements</h2>
+{proj}<h2>Achievements</h2>
 {lst(m['achievements'])}
 {edu}
 {certs}

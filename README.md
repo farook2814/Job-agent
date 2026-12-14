@@ -66,6 +66,7 @@ Settings: bell icon > Settings > **Auto-prepare top picks** (on by default, 5, 1
 - A **Matched to This Role** skills line comes first: the skills and resume keywords this job asks for that you have.
 - The summary names the role and the strengths it needs, and a **Target role** line mirrors the job title.
 - Your experience bullets are ordered by how well they match the job's own wording, not only your tagged skills.
+- A **Projects** section adds the projects from your uploaded resume that fit this job (up to 2, each with up to 4 points), best match first, in your own words. A project that has nothing to do with the job is left out, and a resume without a PROJECTS section is built as before.
 - Skills that aren't on your resume are never added. They're listed as "not claimed" in the Apply dialog.
 - **Download resume PDF** is in the Apply dialog and each job's Resume tab.
 
